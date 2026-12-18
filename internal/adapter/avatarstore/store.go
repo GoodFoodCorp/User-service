@@ -83,7 +83,7 @@ func (d DiskStore) Put(_ context.Context, key, _ string, body io.Reader, _ int64
 	if err != nil {
 		return "", err
 	}
-	defer dst.Close()
+	defer func() { _ = dst.Close() }()
 	if _, err := io.Copy(dst, body); err != nil {
 		return "", err
 	}

@@ -57,9 +57,7 @@ func (r *ProfileRepository) Exists(ctx context.Context, userID string) (bool, er
 func (r *ProfileRepository) GetSettings(ctx context.Context, userID string) (*domain.UserSettings, error) {
 	settings := &domain.UserSettings{UserID: userID}
 	err := r.pool.QueryRow(ctx, `INSERT INTO user_settings (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING RETURNING user_id`, userID).Scan(&settings.UserID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		err = r.pool.QueryRow(ctx, `SELECT user_id, dark_mode, cutlery, order_tracking, promos, newsletter FROM user_settings WHERE user_id = $1`, userID).Scan(&settings.UserID, &settings.DarkMode, &settings.Cutlery, &settings.OrderTracking, &settings.Promos, &settings.Newsletter)
-	} else if err != nil {
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return nil, err
 	}
 	if err := r.pool.QueryRow(ctx, `SELECT user_id, dark_mode, cutlery, order_tracking, promos, newsletter FROM user_settings WHERE user_id = $1`, userID).Scan(&settings.UserID, &settings.DarkMode, &settings.Cutlery, &settings.OrderTracking, &settings.Promos, &settings.Newsletter); err != nil { return nil, err }

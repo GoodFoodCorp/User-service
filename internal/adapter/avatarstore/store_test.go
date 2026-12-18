@@ -44,7 +44,7 @@ func TestS3StorePutServeDelete(t *testing.T) {
 		t.Fatal(err)
 	}
 	served, _ := io.ReadAll(resp.Body)
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	if resp.StatusCode != http.StatusOK || !bytes.Equal(served, body) {
 		t.Fatalf("served %d %q", resp.StatusCode, served)
 	}

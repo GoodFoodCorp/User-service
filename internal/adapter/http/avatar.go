@@ -18,7 +18,7 @@ func (h *UserHandler) UploadAvatar(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusBadRequest, "avatar file is required (field 'avatar')")
 		return
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	profile, err := h.uc.UploadMyAvatar(r.Context(), actorFrom(r), file)
 	if err != nil {
